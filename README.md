@@ -1,6 +1,6 @@
-# Does review sentiment improve weekly demand forecasts? Evidence from Olist
+# Does review sentiment improve weekly demand forecasts? 
 
-Capstone project for the MSc in Business Data Analytics (module CAPB352) at IBS, University of Buckingham, Budapest. Author: Feriel. Supervisors: Denes and Alan.
+Capstone project for the MSc in Business Data Analytics (module CAPB352) 
 
 ## Research question
 
@@ -82,7 +82,7 @@ Random seeds are fixed for the models and the bootstrap, so a rerun on the same 
 
 ## Use of AI
 
-I used AI assistance for the code, which falls under Level 4 of the programme's rules (free use, documented and disclosed). I wrote the report text myself and used AI only for ideas and structure (Level 2). The details are in `AI-logs.md`.
+I used AI assistance for the code, which falls under Level 4 of the programme's rules (documented and disclosed).The details are in `AI-logs.md`.
 
 ## Data source and licence
 

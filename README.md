@@ -1,31 +1,35 @@
 # Does review sentiment improve weekly demand forecasts? Evidence from Olist
 
-MSc Business Data Analytics capstone (module CAPB352), IBS, University of Buckingham, Budapest.
-Author: Feriel. Supervisors: Denes and Alan.
+Capstone project for the MSc in Business Data Analytics (module CAPB352) at IBS, University of Buckingham, Budapest. Author: Feriel. Supervisors: Denes and Alan.
 
 ## Research question
 
-Do review sentiment and delivery delay improve weekly demand forecasts per product category, compared with a model that uses past demand only?
+Do review sentiment and delivery delay help predict weekly demand for a product category, compared with a model that only uses past demand?
 
-Demand is the number of distinct delivered orders per category per Monday-start week, forecast 1, 2 and 4 weeks ahead. The study compares XGBoost with and without sentiment and delay features against two simple baselines (naive and 4-week average), using a design that avoids data leakage.
+Demand is the number of distinct delivered orders per category per week (weeks start on Monday). I forecast 1, 2 and 4 weeks ahead and compare XGBoost with and without sentiment and delay features against two simple baselines: the naive forecast and the 4-week average. Every feature is dated by the moment it becomes known, so the models never see information from the future.
 
-## Main findings
+## Results
 
-The numbers below come from `outputs/tables/`; check them against the files before quoting.
+Short answer: no. Sentiment and delay did not improve the forecasts. The numbers below come from the CSV files in `outputs/tables/`.
 
-- No evidence that sentiment or delay improves forecasts. At a one-week horizon the WAPE is about 0.240 (naive), 0.247 (XGBoost, demand only) and 0.259 (with sentiment).
-- The paired bootstrap difference for sentiment is about +0.009 with a 95% interval of about -0.005 to +0.028, so it includes zero. Results at 2 and 4 weeks and the robustness checks point the same way.
-- Permutation importance shows the models use almost only recent demand.
-- Review scores mostly reflect delivery performance and arrive about two weeks after the purchase, so they work as a service-quality signal rather than a demand signal.
+- At a one-week horizon the WAPE is about 0.240 for the naive baseline, 0.247 for XGBoost with demand only and 0.259 with sentiment added.
+- The paired bootstrap difference for sentiment is about +0.009, with a 95% interval of about -0.005 to +0.028. The interval includes zero. The 2 and 4 week horizons and the robustness checks give the same picture.
+- Permutation importance shows the models rely almost entirely on recent demand.
+- Review scores mostly track delivery performance and arrive about two weeks after the purchase. They say something about service quality, not about future demand.
 
-## Method in brief
+## Method
 
-- **Data:** the Olist Brazilian e-commerce public dataset (orders, items, products, category translation, reviews). 12 categories with at least 40 orders per week, 79 weeks.
-- **Leakage control:** every signal is dated by the moment it becomes known (reviews by answer week, delays by delivery week). Three tests: target check, recomputation check, truncation test.
-- **Validation:** expanding rolling windows, 9 test windows of 4 weeks, with a purge gap of `h` weeks for longer horizons. The Black Friday week and the holiday window are reported separately.
-- **Models:** naive and 4-week-average baselines; pooled XGBoost with four feature sets (A demand, B plus sentiment, C plus delay, D both); ratio target; random search of 12 configurations tuned inside each training window; 3 seeds averaged.
-- **Evaluation:** MAE, RMSE and WAPE; paired bootstrap over test weeks (2,000 resamples).
-- **Explainability:** gain importance, permutation importance (PFI) and SHAP values.
+Data: the Olist Brazilian e-commerce public dataset (orders, items, products, category translations and reviews). I kept the 12 categories with at least 40 orders a week, over 79 weeks.
+
+Leakage control: reviews are dated by the week the customer answered, delays by the week of delivery. Three tests check this: a target check, a recomputation check and a truncation test.
+
+Validation: expanding rolling windows, 9 test windows of 4 weeks each, with a purge gap of `h` weeks for longer horizons. The Black Friday week and the holiday window are reported separately.
+
+Models: the two baselines, plus one XGBoost model pooled across categories, trained on four feature sets (A demand only, B plus sentiment, C plus delay, D both). The target is a ratio to recent demand. Hyperparameters come from a random search of 12 configurations, run inside each training window, and the final forecast averages 3 seeds.
+
+Evaluation: MAE, RMSE and WAPE, plus a paired bootstrap over test weeks (2,000 resamples) to see whether differences between models are real.
+
+Explainability: gain importance, permutation importance (PFI) and SHAP values.
 
 ## Repository structure
 
@@ -53,8 +57,9 @@ BDA-PROJECT/
 
 ## How to reproduce
 
-1. **Get the data.** Download the "Brazilian E-Commerce Public Dataset by Olist" from Kaggle and place the CSV files in `data/raw/` (for example `olist_orders_dataset.csv`, `olist_order_reviews_dataset.csv`, `olist_order_items_dataset.csv`, `olist_products_dataset.csv`, `product_category_name_translation.csv`). The raw data is not stored in this repository.
-2. **Install the packages.**
+1. Get the data. Download the "Brazilian E-Commerce Public Dataset by Olist" from Kaggle and put the CSV files in `data/raw/` (for example `olist_orders_dataset.csv`, `olist_order_reviews_dataset.csv`, `olist_order_items_dataset.csv`, `olist_products_dataset.csv` and `product_category_name_translation.csv`). The raw data is not stored in this repository.
+
+2. Install the packages.
 
    ```
    python -m venv .venv
@@ -62,9 +67,9 @@ BDA-PROJECT/
    pip install -r requirements.txt
    ```
 
-3. **Run the notebooks in order**, from top to bottom (Kernel, Restart and Run All): 01, 02, 03, 04, 05. Each notebook saves its outputs and the next one reads them. Notebooks 04 and 05 tune and fit many models and take longer to run.
+3. Run the notebooks in order, from top to bottom (Kernel, Restart and Run All): 01, 02, 03, 04, 05. Each notebook saves its outputs and the next one reads them. Notebooks 04 and 05 tune and fit many models, so they take longer.
 
-Fixed random seeds are used for the models and the bootstrap, so the results are reproducible on the same package versions.
+Random seeds are fixed for the models and the bootstrap, so a rerun on the same package versions gives the same results.
 
 ## Key outputs
 
@@ -77,8 +82,8 @@ Fixed random seeds are used for the models and the bootstrap, so the results are
 
 ## Use of AI
 
-AI assistance followed the programme's rules: code was written with AI help (Level 4: free use, documented and disclosed) and the report text is written by me (AI used for ideas and structure only, Level 2). Details are in `AI-logs.md`.
+I used AI assistance for the code, which falls under Level 4 of the programme's rules (free use, documented and disclosed). I wrote the report text myself and used AI only for ideas and structure (Level 2). The details are in `AI-logs.md`.
 
 ## Data source and licence
 
-Olist, Brazilian E-Commerce Public Dataset, published on Kaggle (licence CC BY-NC-SA 4.0 as stated on the dataset page; please check it there). The data are anonymised.
+The data comes from Olist's Brazilian E-Commerce Public Dataset on Kaggle and is anonymised. The dataset page lists the licence as CC BY-NC-SA 4.0; check it there for the current terms.
